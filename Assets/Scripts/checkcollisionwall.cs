@@ -1,3 +1,4 @@
+using Unity.U2D.Physics;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -6,24 +7,30 @@ public class checkcollisionwall : MonoBehaviour
 {
     public string walltouching;
     Rigidbody2D body;
+
+    Camera cam;
+    camerazoom livecam;
     public int playertouched = 0;
 
     [SerializeField] HealthComponent dmgsrc;
+    [SerializeField] GameObject camera;
+    //= GetComponent<Rigidbody2D>(); 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        cam = camera.GetComponent<Camera>();
+        livecam = camera.GetComponent<camerazoom>();
     }
 
     void Awake()
     {
-        body = GetComponent<Rigidbody2D>();  
+        body = GetComponent<Rigidbody2D>();
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+
     }
 
     void FixedUpdate()
@@ -36,20 +43,24 @@ public class checkcollisionwall : MonoBehaviour
         0f                   // Rotation angle
         );
         walltouching = "";
-        if (hit != null){
-         if (hit.gameObject.layer == 3){
-              walltouching = "left";
-          }
-        }   
+        if (hit != null)
+        {
+            if (hit.gameObject.layer == 3)
+            {
+                walltouching = "left";
+            }
+        }
 
         Collider2D hit2 = Physics2D.OverlapBox(
-        parentPosition+ new Vector3(0.8f,0,0),  // Center of the box
+        parentPosition + new Vector3(0.8f, 0, 0),  // Center of the box
         new Vector2(0.5f, 0.8f), // Width and height
         0f                   // Rotation angle
         );
 
-        if (hit2 != null){
-         if (hit2.gameObject.layer == 3){
+        if (hit2 != null)
+        {
+            if (hit2.gameObject.layer == 3)
+            {
                 if (walltouching != "left" && walltouching != "both")
                 {
                     walltouching = "right";
@@ -58,21 +69,34 @@ public class checkcollisionwall : MonoBehaviour
                 {
                     walltouching = "both";
                 }
-          }
-          
-        }  
-    Collider2D hitplr = Physics2D.OverlapBox(
-        parentPosition+ new Vector3(0,0,0),  // Center of the box
-        new Vector2(1.3f, 1.3f), // Width and height
-        0f                   // Rotation angle
-        );
+            }
+
+
+        }
+
+        var layerIdx = LayerMask.NameToLayer("player");
+        if (layerIdx == gameObject.layer)
+        {
+            layerIdx = LayerMask.NameToLayer("player2");
+        }
+        Collider2D hitplr = Physics2D.OverlapBox(
+            parentPosition + new Vector3(0, 0, 0),  // Center of the box
+            new Vector2(1.5f, 1.5f), // Width and height
+            0f,                   // Rotation angle
+            1 << layerIdx
+            );
         if (hitplr != null)
         {
-            if (hitplr.gameObject.layer == 6 && playertouched <= 0)
+            if (playertouched <= 0)
             {
                 playertouched = 20;
+
                 var damage = (int)Mathf.Round(body.linearVelocity.magnitude);
-                dmgsrc.TakeDamage(damage);
+                if (damage > 10)
+                {
+                    livecam.Shake(0.3f, 1f);
+                    dmgsrc.TakeDamage(damage);
+                }
             }
         }
     }

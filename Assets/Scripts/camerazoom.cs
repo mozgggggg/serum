@@ -15,10 +15,27 @@ public class camerazoom : MonoBehaviour
     [Header("Camera Offset")]
     [SerializeField] Vector3 cameraOffset = new Vector3(0f, 2f, -10f);
 
+    Vector3 prevPos;
+
+    float shakeDuration = 0f;
+    float shakeTotalDuration = 0f;
+    float shakeStrength = 0f;
+     void Awake()
+    {
+        prevPos = transform.position;
+    }
+
     void Start()
     {
         if (cam == null)
             cam = GetComponent<Camera>();
+    }
+
+    public void Shake(float duration, float strength)
+    {
+        Debug.Log("Shake");
+        shakeTotalDuration = shakeDuration = duration;
+        shakeStrength = strength;
     }
 
     void LateUpdate()
@@ -26,11 +43,9 @@ public class camerazoom : MonoBehaviour
         if (plr1 == null || plr2 == null || cam == null)
             return;
 
-        // Find the midpoint between players
-        // Find midpoint between players on X and Y
+        // Find midpoint between players
         Vector3 midpoint = (plr1.transform.position + plr2.transform.position) / 2f;
 
-        // Keep camera at its original Z position
         Vector3 targetPosition = new Vector3(
             midpoint.x + cameraOffset.x,
             midpoint.y + cameraOffset.y,
@@ -38,18 +53,27 @@ public class camerazoom : MonoBehaviour
         );
 
         // Smooth camera movement
-        transform.position = Vector3.Lerp(
+        Vector3 smoothedPosition = Vector3.Lerp(
             transform.position,
             targetPosition,
             smoothSpeed * Time.deltaTime
         );
 
+        // Camera shake
+        if (shakeDuration > 0)
+        {
+            Vector2 shakeOffset = Random.insideUnitCircle * shakeStrength;
 
-        transform.position = Vector3.Lerp(
-            transform.position,
-            targetPosition,
-            smoothSpeed * Time.deltaTime
-        );
+            smoothedPosition += new Vector3(
+                shakeOffset.x,
+                shakeOffset.y,
+                0f
+            );
+
+            shakeDuration -= Time.deltaTime;
+        }
+
+        transform.position = smoothedPosition;
 
         // Calculate distance between players
         Vector3 difference = plr1.transform.position - plr2.transform.position;
@@ -57,16 +81,13 @@ public class camerazoom : MonoBehaviour
         float distanceX = Mathf.Abs(difference.x);
         float distanceY = Mathf.Abs(difference.y);
 
-        // Calculate required zoom based on distance and aspect ratio
         float requiredZoomX = distanceX / (2f * cam.aspect);
         float requiredZoomY = distanceY / 2f;
 
         float targetZoom = Mathf.Max(requiredZoomX, requiredZoomY) + zoomPadding;
 
-        // Clamp zoom
         targetZoom = Mathf.Clamp(targetZoom, minZoom, maxZoom);
 
-        // Smooth zoom
         cam.orthographicSize = Mathf.Lerp(
             cam.orthographicSize,
             targetZoom,

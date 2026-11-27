@@ -7,15 +7,15 @@ public class wallgenerator : MonoBehaviour
     public int wallCount = 10;
 
     [Header("Map Boundaries")]
-    public Vector2 mapMin = new Vector2(-10f, -10f);
-    public Vector2 mapMax = new Vector2(10f, 10f);
+    public Vector2 mapMin = new Vector2(-10, -10);
+    public Vector2 mapMax = new Vector2(10, 10);
 
     [Header("Maximum Spawn Height")]
-    public float maxSpawnY = 50f;
+    public int maxSpawnY = 50;
 
     [Header("Random Scale")]
-    public float minScale = 2f;
-    public float maxScale = 6f;
+    public int minScale = 2;
+    public int maxScale = 6;
 
     void Start()
     {
@@ -31,11 +31,11 @@ public class wallgenerator : MonoBehaviour
 
         for (int i = 0; i < wallCount; i++)
         {
-            float randomX = Random.Range(mapMin.x, mapMax.x);
+            int randomX = Random.Range((int)mapMin.x, (int)mapMax.x + 1);
 
-            float randomY = Random.Range(
-                mapMin.y,
-                Mathf.Min(mapMax.y, maxSpawnY)
+            int randomY = Random.Range(
+                (int)mapMin.y,
+                Mathf.Min((int)mapMax.y, maxSpawnY) + 1
             );
 
             Vector2 spawnPosition = new Vector2(randomX, randomY);
@@ -46,7 +46,7 @@ public class wallgenerator : MonoBehaviour
                 Quaternion.identity
             );
 
-            Vector2 spawnPosition2 = new Vector2(randomX * -1f, randomY);
+            Vector2 spawnPosition2 = new Vector2(-randomX, randomY);
 
             GameObject wall2 = Instantiate(
                 wallPrefab,
@@ -54,22 +54,19 @@ public class wallgenerator : MonoBehaviour
                 Quaternion.identity
             );
 
-            float scaleX = Random.Range(minScale, maxScale);
-            float scaleY = Random.Range(minScale, maxScale);
+            int scaleX = Random.Range(minScale, maxScale + 1);
+            int scaleY = Random.Range(minScale, maxScale + 1);
 
             Vector3 originalScale = wall.transform.localScale;
 
-            wall.transform.localScale = new Vector3(
+            Vector3 newScale = new Vector3(
                 originalScale.x * scaleX,
                 originalScale.y * scaleY,
                 originalScale.z
             );
-            
-            wall2.transform.localScale = new Vector3(
-                originalScale.x * scaleX,
-                originalScale.y * scaleY,
-                originalScale.z
-            );
+
+            wall.transform.localScale = newScale;
+            wall2.transform.localScale = newScale;
         }
     }
 }
