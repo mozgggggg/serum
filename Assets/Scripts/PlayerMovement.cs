@@ -1,14 +1,18 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] float checkSize = 0.02f;
     [SerializeField] bool isplayer1 = true;
+    [SerializeField] GameObject otherplayer;
+
     InputSystem_Actions controls;
     InputAction jumpAction;
     InputAction moveAction;
     Rigidbody2D body;
+    Rigidbody2D body2;
     BoxCollider2D hitbox;
     bool isGrounded;
     bool jumpJustPressed;
@@ -16,12 +20,14 @@ public class PlayerMovement : MonoBehaviour
     bool jumpready;
     bool dashready;
     bool dashdownready;
+    float closedownspeed = 1.2f;
 
     [SerializeField] float jumpForce = 15f;
     [SerializeField] float gravityForce = 25f;
     [SerializeField] float horizontalVelocity = 10f;
-
     checkcollisionwall playerdir;
+    [SerializeField] float acceleration = 50f;
+    [SerializeField] float deceleration = 50f;
 
     void Awake()
     {
@@ -42,6 +48,7 @@ public class PlayerMovement : MonoBehaviour
             moveAction = controls.Player2.Move;    
         }
         body = GetComponent<Rigidbody2D>();
+        body2 = otherplayer.GetComponent<Rigidbody2D>();
         // disable natural gravity, since we will control it manually
         body.gravityScale = 0f;
         hitbox = GetComponent<BoxCollider2D>();
@@ -59,6 +66,18 @@ public class PlayerMovement : MonoBehaviour
 
         HandleVerticalMovement();
         HandleHorizontalMovement();
+
+        float distance = Vector2.Distance(body.position, body2.position);
+
+        Vector2 direction = (body2.position - body.position).normalized;
+        int pulldistance = 8;
+        if (distance < pulldistance && playerdir.playertouched < -40)
+        {
+            float mult = (pulldistance - distance) / pulldistance;
+            float mult2 = System.Math.Clamp((float)playerdir.playertouched / -100f, 0f, 1f);
+            body.linearVelocity += direction * closedownspeed*mult*mult*mult2;
+        }
+
     }
 
     void UpdateJumpStates_ColliderVariant()
@@ -164,7 +183,7 @@ public class PlayerMovement : MonoBehaviour
         jumpJustReleased = false;
     }
 
-    void HandleHorizontalMovement()
+   void HandleHorizontalMovement()
     {
     float direction = moveAction.ReadValue<Vector2>().x;
         if (direction > 0)
