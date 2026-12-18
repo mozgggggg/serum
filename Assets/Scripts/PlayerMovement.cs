@@ -22,6 +22,9 @@ public class PlayerMovement : MonoBehaviour
     bool dashdownready;
     float closedownspeed = 1.2f;
 
+    private const float minimumSpeedFactor = 0.01f;
+    private const float speedReductionFactor = 0.95f;
+
     [SerializeField] float jumpForce = 15f;
     [SerializeField] float gravityForce = 25f;
     [SerializeField] float horizontalVelocity = 10f;
@@ -70,12 +73,13 @@ public class PlayerMovement : MonoBehaviour
         float distance = Vector2.Distance(body.position, body2.position);
 
         Vector2 direction = (body2.position - body.position).normalized;
-        int pulldistance = 8;
+        int pulldistance = 4;
         if (distance < pulldistance && playerdir.playertouched < -40)
         {
             float mult = (pulldistance - distance) / pulldistance;
             float mult2 = System.Math.Clamp((float)playerdir.playertouched / -100f, 0f, 1f);
-            body.linearVelocity += direction * closedownspeed*mult*mult*mult2;
+            float mult3 = 1.5f;
+            body.linearVelocity += direction * closedownspeed*mult*mult*mult2*mult3;
         }
 
     }
@@ -184,25 +188,31 @@ public class PlayerMovement : MonoBehaviour
     }
 
    void HandleHorizontalMovement()
-    {
+{
     float direction = moveAction.ReadValue<Vector2>().x;
-        if (direction > 0)
-        {
-            direction = 1;
-        }
-        if (direction < 0)
-        {
-            direction = -1;
-        }
+
+    if (direction > 0)
+        direction = 1;
+
+    if (direction < 0)
+        direction = -1;
 
     float targetVelocity = direction * horizontalVelocity;
+
+    float velocityFactor = Mathf.Max(
+        minimumSpeedFactor,
+        0.96f * Mathf.Pow(
+            speedReductionFactor,
+            Mathf.Abs(body.linearVelocityX)
+        )
+    );
 
     body.linearVelocityX = Mathf.MoveTowards(
         body.linearVelocityX,
         targetVelocity,
-        0.96f
+        velocityFactor
     );
-    }
+}
 
     void HandleHorizontalMovement2()
     {

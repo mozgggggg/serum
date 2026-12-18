@@ -97,9 +97,9 @@ public class checkcollisionwall : MonoBehaviour
         {
             if (playertouched <= 0)
             {
-                playertouched = 2;
-                var damagetoother = (int)Mathf.Round(body.linearVelocity.magnitude)*3;
-                var damagetoself = (int)Mathf.Round(body2.linearVelocity.magnitude)*3;
+                playertouched = 5;
+                var damagetoother = (int)Mathf.Round(Mathf.Pow(body2.linearVelocity.magnitude,1.2f))*2;
+                var damagetoself = (int)Mathf.Round(Mathf.Pow(body2.linearVelocity.magnitude,1.2f))*2;
                 if (damagetoother > 30 || damagetoself > 30)
                 {
                     if (damagetoother > damagetoself)
@@ -110,7 +110,11 @@ public class checkcollisionwall : MonoBehaviour
                     {
                         damagetoother = (int)((float)damagetoself * 0.3f);
                     }
-                    livecam.Shake(0.2f, 0.2f);
+                    livecam.Shake(0.1f, 0.2f);
+                    if (damagetoother > 100)
+                    {
+                         livecam.Stop(0.4f);
+                    }
                     dmgsrc.TakeDamage(damagetoself);
                     dmgsrc2.TakeDamage(damagetoother);
                 }

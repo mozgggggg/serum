@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class HealthComponent : MonoBehaviour
 {
-    [SerializeField] int maxHealth = 2;
+    [SerializeField] int maxHealth = 1000;
     [SerializeField] Image changeimage;
     int health;
     public event Action Damaged;

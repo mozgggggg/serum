@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class camerazoom : MonoBehaviour
 {
@@ -37,6 +38,28 @@ public class camerazoom : MonoBehaviour
         shakeTotalDuration = shakeDuration = duration;
         shakeStrength = strength;
     }
+
+        bool isStopping;
+
+        public void Stop(float duration = 0.05f)
+        {
+            if (isStopping || Time.timeScale == 0f) return;
+            StartCoroutine(Routine(duration));
+        }
+
+        IEnumerator Routine(float duration)
+        {
+            isStopping = true;
+            float previous = Time.timeScale;
+            Time.timeScale = 0f;
+            yield return new WaitForSecondsRealtime(duration);
+            Time.timeScale = previous;
+            isStopping = false;
+        }
+
+        // 1. Time.timeScale => FixedUpdate
+        // 2. Time.timeScale => Update => Time.deltaTime = 0f 
+
 
     void LateUpdate()
     {
